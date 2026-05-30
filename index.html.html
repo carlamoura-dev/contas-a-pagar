@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contas a Pagar</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0efe9;color:#1a1a18;min-height:100vh;font-size:14px}
+#loginScreen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:1.5rem;background:#f0efe9}
+#loginScreen.active{display:flex}
+#appScreen{display:none;min-height:100vh;background:#f0efe9}
+#appScreen.active{display:block}
+.login-card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,0.08)}
+.login-logo{font-size:20px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;color:#1a1a18}
+.login-sub{font-size:13px;color:#666;margin-bottom:2rem}
+.flabel{display:block;font-size:11px;color:#888;margin-bottom:5px;margin-top:14px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.finput{width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:8px;background:#f7f7f5;color:#1a1a18;font-size:14px;font-family:inherit}
+.finput:focus{outline:none;border-color:#888;background:#fff}
+.btn-primary{width:100%;margin-top:1.5rem;padding:11px;background:#1a1a18;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-primary:hover{background:#333}
+.btn-primary:disabled{background:#999;cursor:not-allowed}
+.login-error{color:#a32d2d;font-size:13px;margin-top:10px;display:none;background:#fcebeb;border:1px solid #f7c1c1;padding:8px 12px;border-radius:8px;align-items:center;gap:6px}
+.header{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 1.5rem;display:flex;align-items:center;gap:10px;height:52px;position:sticky;top:0;z-index:100}
+.header-logo{font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px;color:#1a1a18}
+.header-spacer{flex:1}
+.header-user{font-size:13px;color:#666;display:flex;align-items:center;gap:6px}
+.header-nav{display:flex;gap:4px}
+.hnav-btn{font-size:13px;color:#666;background:none;border:none;cursor:pointer;padding:6px 12px;border-radius:8px;display:flex;align-items:center;gap:5px;font-weight:500}
+.hnav-btn:hover{background:#f0efe9;color:#1a1a18}
+.hnav-btn.active{background:#1a1a18;color:#fff}
+.btn-logout{font-size:13px;color:#666;background:none;border:1px solid #ddd;cursor:pointer;padding:5px 10px;border-radius:8px;display:flex;align-items:center;gap:5px}
+.btn-logout:hover{background:#f7f7f5}
+.page{display:none}.page.active{display:block}
+.main{padding:1.5rem;max-width:1280px;margin:0 auto}
+.slabel{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.empresa-bar{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab-emp{padding:6px 16px;border:1px solid #ccc;border-radius:99px;font-size:13px;cursor:pointer;background:#fff;color:#666;white-space:nowrap;font-weight:500}
+.tab-emp:hover{background:#f7f7f5}
+.tab-emp.active{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:14px 16px}
+.stat-label{font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:700;line-height:1.2}
+.stat-sub{font-size:12px;margin-top:2px}
+.sv-pend{color:#854f0b}.sv-venc{color:#a32d2d}.sv-pago{color:#3b6d11}.sv-tot{color:#1a1a18}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.filter-group{display:flex;background:#fff;border:1px solid #ddd;border-radius:99px;padding:3px;gap:2px}
+.fbtn{padding:5px 14px;border-radius:99px;font-size:13px;cursor:pointer;background:transparent;color:#888;border:none;font-weight:500}
+.fbtn:hover{color:#1a1a18}
+.fbtn.active{background:#1a1a18;color:#fff}
+.fbtn.f-pend.active{background:#faeeda;color:#854f0b}
+.fbtn.f-venc.active{background:#fcebeb;color:#a32d2d}
+.fbtn.f-pago.active{background:#eaf3de;color:#3b6d11}
+.tspacer{flex:1}
+.btn-new{padding:8px 16px;background:#1a1a18;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-new:hover{background:#333}
+.table-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead tr{background:#f7f7f5}
+th{padding:10px 14px;text-align:left;color:#888;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e5e5e5;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #f0efe9;vertical-align:middle;color:#1a1a18}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafaf8}
+.empty-cell{text-align:center;padding:3rem 1rem;color:#888}
+.empty-icon{font-size:28px;display:block;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid}
+.bp{background:#faeeda;color:#854f0b;border-color:#fac775}
+.bv{background:#fcebeb;color:#a32d2d;border-color:#f7c1c1}
+.bg{background:#eaf3de;color:#3b6d11;border-color:#c0dd97}
+.badge-admin{background:#e6f1fb;color:#185fa5;border-color:#b5d4f4;font-size:11px;padding:2px 8px}
+.row-acts{display:flex;gap:5px;align-items:center}
+.bact{padding:5px 10px;border:1px solid #ddd;border-radius:8px;font-size:12px;cursor:pointer;background:#fff;color:#666;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.bact:hover{background:#f7f7f5;color:#1a1a18}
+.bact-pay{background:#eaf3de;color:#3b6d11;border-color:#c0dd97}
+.bact-pay:hover{background:#c0dd99}
+.bact-del:hover{background:#fcebeb;color:#a32d2d;border-color:#f7c1c1}
+.code-prev{font-family:'Courier New',monospace;font-size:11px;color:#888;cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f7f7f5;border:1px solid #e5e5e5;border-radius:4px;padding:3px 7px;display:inline-block}
+.code-prev:hover{background:#f0efe9}
+.cell-main{font-weight:700;font-size:13px;color:#1a1a18}
+.cell-sub{font-size:12px;color:#888;margin-top:1px}
+.cell-val{font-weight:700;font-size:14px;color:#1a1a18}
+.cell-conta{font-size:12px;color:#888}
+.cell-by{font-size:11px;color:#aaa}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:300;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.75rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px;color:#1a1a18}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.mgrid .full{grid-column:1/-1}
+.mfooter{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #e5e5e5}
+.btn-cancel{padding:8px 18px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#666;font-size:13px;font-weight:500;cursor:pointer}
+.btn-cancel:hover{background:#f7f7f5}
+.btn-save{padding:8px 20px;background:#1a1a18;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-save:hover{background:#333}
+.btn-save:disabled{background:#999;cursor:not-allowed}
+.pagar-box{background:#f7f7f5;border:1px solid #e5e5e5;border-radius:8px;padding:12px 14px;margin-bottom:1rem}
+.pagar-forn{font-weight:700;font-size:15px;margin-bottom:4px;color:#1a1a18}
+.pagar-meta{font-size:12px;color:#888}
+.code-block{background:#f7f7f5;border:1px solid #ccc;border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:12px;word-break:break-all;color:#555;cursor:pointer;line-height:1.7;margin-bottom:6px}
+.code-block:hover{background:#f0efe9}
+.copy-hint{font-size:11px;color:#aaa;margin-bottom:1rem;display:flex;align-items:center;gap:4px}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1a18;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;display:flex;align-items:center;gap:7px}
+.toast.show{opacity:1;transform:translateY(0)}
+select.finput option{background:#fff;color:#1a1a18}
+textarea.finput{resize:vertical;min-height:80px}
+.frow{margin-bottom:12px}
+.senha-wrap{display:flex;align-items:center;border:1px solid #ccc;border-radius:8px;background:#f7f7f5;overflow:hidden}
+.senha-wrap .finput{border:none;background:transparent;flex:1}
+.senha-wrap .finput:focus{background:transparent}
+.senha-toggle{background:none;border:none;cursor:pointer;color:#aaa;padding:0 10px;display:flex;align-items:center}
+/* LOADING OVERLAY */
+.loading-overlay{position:fixed;inset:0;background:rgba(240,239,233,0.85);display:none;align-items:center;justify-content:center;z-index:500;flex-direction:column;gap:12px}
+.loading-overlay.show{display:flex}
+.spinner{width:36px;height:36px;border:3px solid #ddd;border-top-color:#1a1a18;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:13px;color:#888;font-weight:500}
+/* SYNC indicator */
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#c0dd97;display:inline-block;margin-right:4px}
+.sync-dot.syncing{background:#fac775;animation:pulse 1s infinite}
+.sync-dot.error{background:#f7c1c1}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* CONFIG */
+.cfg-wrap{padding:1.5rem;max-width:1000px;margin:0 auto}
+.cfg-title{font-size:20px;font-weight:700;margin-bottom:6px;color:#1a1a18;display:flex;align-items:center;gap:8px}
+.cfg-sub{font-size:13px;color:#888;margin-bottom:2rem}
+.cfg-section{background:#fff;border:1px solid #e5e5e5;border-radius:12px;margin-bottom:1.5rem;overflow:hidden}
+.cfg-section-header{padding:16px 20px;border-bottom:1px solid #f0efe9;display:flex;align-items:center;justify-content:space-between}
+.cfg-section-title{font-size:15px;font-weight:700;color:#1a1a18;display:flex;align-items:center;gap:8px}
+.cfg-section-sub{font-size:12px;color:#888;margin-top:2px}
+.cfg-list{padding:0}
+.cfg-item{padding:14px 20px;border-bottom:1px solid #f0efe9;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cfg-item:last-child{border-bottom:none}
+.cfg-item-info{flex:1}
+.cfg-item-name{font-weight:600;font-size:14px;color:#1a1a18;display:flex;align-items:center;gap:8px}
+.cfg-item-sub{font-size:12px;color:#888;margin-top:3px}
+.cfg-item-acts{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.cfg-empty{padding:2rem;text-align:center;color:#aaa;font-size:13px}
+.btn-sm{padding:5px 12px;border:1px solid #ddd;border-radius:8px;font-size:12px;cursor:pointer;background:#fff;color:#666;display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:500}
+.btn-sm:hover{background:#f7f7f5;color:#1a1a18}
+.btn-sm-danger:hover{background:#fcebeb;color:#a32d2d;border-color:#f7c1c1}
+.btn-sm-add{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.btn-sm-add:hover{background:#333;color:#fff}
+.contas-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#f7f7f5;border:1px solid #e5e5e5;border-radius:99px;padding:3px 10px;font-size:12px;color:#555}
+.no-admin-msg{padding:2rem;text-align:center;color:#888;display:flex;flex-direction:column;align-items:center;gap:8px}
+.no-admin-msg i{font-size:32px;color:#ccc}
+.bulk-bar{display:none;align-items:center;gap:10px;background:#1a1a18;color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:12px;flex-wrap:wrap}
+.bulk-bar.show{display:flex}
+.bulk-info{font-size:13px;font-weight:600;flex:1}
+.btn-bulk{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;gap:5px}
+.btn-bulk-pay{background:#eaf3de;color:#3b6d11}
+.btn-bulk-pay:hover{background:#c0dd97}
+.btn-bulk-del{background:#fcebeb;color:#a32d2d}
+.btn-bulk-del:hover{background:#f7c1c1}
+.btn-bulk-clear{background:rgba(255,255,255,0.15);color:#fff}
+.btn-bulk-clear:hover{background:rgba(255,255,255,0.25)}
+.cb-row{width:16px;height:16px;cursor:pointer;accent-color:#1a1a18}
+.cb-header{width:16px;height:16px;cursor:pointer;accent-color:#fff}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-txt" id="loadingTxt">Carregando...</div></div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="active">
+  <div class="login-card">
+    <div class="login-logo"><i class="ti ti-receipt-2"></i> Contas a Pagar</div>
+    <div class="login-sub">Faça login para continuar</div>
+
+    <div id="painelLogin">
+      <label class="flabel">Usuário</label>
+      <input class="finput" type="text" id="loginUser" placeholder="seu usuário" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      <label class="flabel">Senha</label>
+      <div class="senha-wrap">
+        <input class="finput" type="password" id="loginPass" placeholder="••••••" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()" style="border:none;background:transparent;flex:1">
+        <button class="senha-toggle" onclick="toggleVis('loginPass','loginEye')" type="button"><i class="ti ti-eye" id="loginEye"></i></button>
+      </div>
+      <button class="btn-primary" id="btnEntrar" onclick="doLogin()">Entrar</button>
+      <div class="login-error" id="loginError"><i class="ti ti-alert-circle"></i> Usuário ou senha incorretos.</div>
+      <button onclick="mostrarTrocaSenha()" style="background:none;border:none;cursor:pointer;color:#888;font-size:12px;margin-top:14px;width:100%;text-align:center;display:block"><i class="ti ti-key" style="font-size:12px"></i> Alterar minha senha</button>
+    </div>
+
+    <div id="painelTrocaSenha" style="display:none">
+      <div style="font-size:13px;color:#666;margin-bottom:1rem">Informe seu login e senha atual para definir uma nova senha.</div>
+      <label class="flabel">Usuário</label>
+      <input class="finput" type="text" id="tsUser" placeholder="seu usuário" autocomplete="off">
+      <label class="flabel">Senha atual</label>
+      <input class="finput" type="password" id="tsAtual" placeholder="••••••">
+      <label class="flabel">Nova senha *</label>
+      <input class="finput" type="password" id="tsNova" placeholder="mínimo 4 caracteres">
+      <label class="flabel">Confirmar nova senha *</label>
+      <input class="finput" type="password" id="tsConfirm" placeholder="repita a nova senha">
+      <div class="login-error" id="tsError"><i class="ti ti-alert-circle"></i> <span id="tsErrorMsg"></span></div>
+      <div id="tsSuccess" style="display:none;background:#eaf3de;border:1px solid #c0dd97;border-radius:8px;padding:10px 12px;font-size:13px;color:#3b6d11;margin-top:10px"><i class="ti ti-circle-check"></i> Senha alterada com sucesso!</div>
+      <button class="btn-primary" id="btnTrocar" onclick="confirmarTrocaSenha()">Alterar Senha</button>
+      <button onclick="voltarLogin()" style="background:none;border:none;cursor:pointer;color:#888;font-size:12px;margin-top:10px;width:100%;text-align:center;display:block"><i class="ti ti-arrow-left" style="font-size:12px"></i> Voltar ao login</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen">
+  <div class="header">
+    <div class="header-logo"><i class="ti ti-receipt-2"></i> Contas a Pagar</div>
+    <div class="header-spacer"></div>
+    <div class="header-nav">
+      <button class="hnav-btn active" id="navContas" onclick="showPage('contas')"><i class="ti ti-file-invoice"></i> Contas</button>
+      <button class="hnav-btn" id="navConfig" onclick="showPage('config')"><i class="ti ti-settings"></i> Configurações</button>
+    </div>
+    <div class="header-spacer"></div>
+    <span class="sync-dot" id="syncDot" title="Sincronizado"></span>
+    <div class="header-user"><i class="ti ti-user-circle"></i> <span id="headerUser"></span></div>
+    <button class="btn-logout" onclick="openMinhaSenha()" title="Alterar minha senha" style="margin-right:4px"><i class="ti ti-key"></i></button>
+    <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout"></i> Sair</button>
+  </div>
+
+  <!-- PÁGINA CONTAS -->
+  <div class="page active" id="pageContas">
+    <div class="main">
+      <div class="slabel">Empresas</div>
+      <div class="empresa-bar" id="empresaBar"></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="toolbar">
+        <div class="filter-group">
+          <button class="fbtn f-todos active" onclick="setFilter('todos')">Todos</button>
+          <button class="fbtn f-pend" onclick="setFilter('pendente')">Pendente</button>
+          <button class="fbtn f-venc" onclick="setFilter('vencido')">Vencido</button>
+          <button class="fbtn f-pago" onclick="setFilter('pago')">Pago</button>
+        </div>
+        <select class="finput" id="filtroContaSelect" onchange="setFiltroConta(this.value)" style="width:auto;min-width:180px;padding:6px 12px;font-size:13px;border-radius:99px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer"></select>
+        <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ddd;border-radius:99px;padding:4px 12px">
+          <i class="ti ti-calendar" style="color:#aaa;font-size:14px"></i>
+          <input type="date" id="filtroDataDe" onchange="renderStats();renderTabela()" style="border:none;background:transparent;font-size:13px;color:#666;outline:none;width:130px" title="Data inicial">
+          <span style="color:#ccc">—</span>
+          <input type="date" id="filtroDataAte" onchange="renderStats();renderTabela()" style="border:none;background:transparent;font-size:13px;color:#666;outline:none;width:130px" title="Data final">
+          <button onclick="limparFiltroData()" style="background:none;border:none;cursor:pointer;color:#aaa;padding:0;font-size:14px;display:flex;align-items:center" title="Limpar filtro de data"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="tspacer"></div>
+        <button class="btn-new" onclick="openNovaConta()"><i class="ti ti-plus"></i> Nova Conta</button>
+        <button class="btn-new" style="background:#185fa5" onclick="triggerImport()"><i class="ti ti-table-import"></i> Importar Planilha</button>
+        <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none">
+      </div>
+      <div class="bulk-bar" id="bulkBar">
+        <span class="bulk-info" id="bulkInfo">0 selecionadas</span>
+        <button class="btn-bulk btn-bulk-pay" onclick="bulkPagar()"><i class="ti ti-check"></i> Marcar como Pagas</button>
+        <button class="btn-bulk btn-bulk-del" onclick="bulkExcluir()"><i class="ti ti-trash"></i> Excluir</button>
+        <button class="btn-bulk btn-bulk-clear" onclick="limparSelecao()"><i class="ti ti-x"></i> Cancelar</button>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" class="cb-header" id="cbAll" onclick="toggleSelectAll(this)" title="Selecionar todos"></th>
+                <th>Vencimento</th>
+                <th>Fornecedor / Descrição</th>
+                <th>Valor</th>
+                <th>Conta Pagadora</th>
+                <th>Código / Chave Pix</th>
+                <th>Status</th>
+                <th>Alimentado por</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="contasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA CONFIG -->
+  <div class="page" id="pageConfig">
+    <div class="cfg-wrap">
+      <div class="cfg-title"><i class="ti ti-settings"></i> Configurações</div>
+      <div class="cfg-sub">Gerencie empresas, contas bancárias e usuários do sistema.</div>
+      <div id="cfgAdminOnly">
+        <div class="cfg-section">
+          <div class="cfg-section-header">
+            <div><div class="cfg-section-title"><i class="ti ti-building"></i> Empresas</div><div class="cfg-section-sub">Gerencie as empresas e suas contas bancárias pagadoras</div></div>
+            <button class="btn-sm btn-sm-add" onclick="openCfgEmpresa(null)"><i class="ti ti-plus"></i> Nova Empresa</button>
+          </div>
+          <div class="cfg-list" id="cfgEmpresasList"></div>
+        </div>
+        <div class="cfg-section">
+          <div class="cfg-section-header">
+            <div><div class="cfg-section-title"><i class="ti ti-users"></i> Usuários</div><div class="cfg-section-sub">Controle quem tem acesso ao sistema e suas permissões</div></div>
+            <button class="btn-sm btn-sm-add" onclick="openCfgUsuario(null)"><i class="ti ti-plus"></i> Novo Usuário</button>
+          </div>
+          <div class="cfg-list" id="cfgUsuariosList"></div>
+        </div>
+      </div>
+      <div id="cfgSemPermissao" style="display:none">
+        <div class="cfg-section"><div class="no-admin-msg"><i class="ti ti-lock"></i><strong>Acesso restrito</strong><span>Somente administradores podem acessar as configurações.</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAIS -->
+<div class="overlay" id="contaModal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-file-invoice"></i> <span id="contaModalTitle">Nova Conta</span></div>
+    <div class="mgrid">
+      <div class="full frow"><label class="flabel">Fornecedor *</label><input class="finput" type="text" id="f-forn" placeholder="Ex: Energia Elétrica S.A."></div>
+      <div class="full frow"><label class="flabel">Descrição</label><input class="finput" type="text" id="f-desc" placeholder="Ex: Fatura energia junho/2025"></div>
+      <div class="frow"><label class="flabel">Valor (R$) *</label><input class="finput" type="number" id="f-valor" placeholder="0,00" step="0.01" min="0"></div>
+      <div class="frow"><label class="flabel">Vencimento *</label><input class="finput" type="date" id="f-venc"></div>
+      <div class="full frow"><label class="flabel">Conta Pagadora *</label><select class="finput" id="f-conta"></select></div>
+      <div class="full frow"><label class="flabel">Código de Barras ou Chave Pix</label><textarea class="finput" id="f-codigo" placeholder="Cole aqui o código de barras do boleto ou a chave Pix..."></textarea></div>
+    </div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('contaModal')">Cancelar</button>
+      <button class="btn-save" id="btnSalvarConta" onclick="salvarConta()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pagarModal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-circle-check"></i> Registrar Pagamento</div>
+    <div class="pagar-box" id="pagarBox"></div>
+    <div id="pagarCodigo"></div>
+    <div class="frow"><label class="flabel">Data do Pagamento</label><input class="finput" type="date" id="p-data"></div>
+    <div class="frow"><label class="flabel">Observação (opcional)</label><input class="finput" type="text" id="p-obs" placeholder="Ex: Pago via internet banking"></div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('pagarModal')">Cancelar</button>
+      <button class="btn-save" id="btnConfirmarPag" onclick="confirmarPagamento()"><i class="ti ti-check"></i> Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="codigoModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title"><i class="ti ti-qrcode"></i> Código de Pagamento</div>
+    <label class="flabel">Código de barras / Chave Pix</label>
+    <div class="code-block" id="codigoTxt" onclick="copiar(this.textContent,'Código copiado!')"></div>
+    <div class="copy-hint"><i class="ti ti-copy" style="font-size:13px"></i> Clique no código para copiar</div>
+    <div class="mfooter"><button class="btn-cancel" onclick="closeModal('codigoModal')">Fechar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="cfgEmpresaModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title"><i class="ti ti-building"></i> <span id="cfgEmpModalTitle">Nova Empresa</span></div>
+    <div class="frow"><label class="flabel">Nome da Empresa *</label><input class="finput" type="text" id="ce-nome" placeholder="Ex: Empresa Alpha Ltda"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px">
+      <span class="slabel" style="margin:0">Contas Bancárias Pagadoras</span>
+      <button onclick="addCfgCB()" class="btn-sm"><i class="ti ti-plus"></i> Adicionar</button>
+    </div>
+    <div id="cfgCBList"></div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('cfgEmpresaModal')">Cancelar</button>
+      <button class="btn-save" id="btnSalvarEmp" onclick="salvarCfgEmpresa()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="cfgUsuarioModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title"><i class="ti ti-user"></i> <span id="cfgUsrModalTitle">Novo Usuário</span></div>
+    <div class="mgrid">
+      <div class="full frow"><label class="flabel">Nome completo *</label><input class="finput" type="text" id="cu-nome" placeholder="Ex: João da Silva"></div>
+      <div class="frow"><label class="flabel">Login *</label><input class="finput" type="text" id="cu-user" placeholder="Ex: joao" autocomplete="off"></div>
+      <div class="frow"><label class="flabel">Senha *</label>
+        <div class="senha-wrap"><input class="finput" type="password" id="cu-pass" placeholder="mínimo 4 caracteres" style="border:none;background:transparent;flex:1"><button class="senha-toggle" onclick="toggleVis('cu-pass','cuEye')" type="button"><i class="ti ti-eye" id="cuEye"></i></button></div>
+      </div>
+      <div class="full frow"><label class="flabel">Perfil</label>
+        <select class="finput" id="cu-admin"><option value="0">Operador — pode lançar e pagar contas</option><option value="1">Administrador — acesso total + configurações</option></select>
+      </div>
+    </div>
+    <div id="cu-edit-note" style="display:none;background:#faeeda;border:1px solid #fac775;border-radius:8px;padding:10px 12px;font-size:12px;color:#854f0b;margin-bottom:4px"><i class="ti ti-info-circle"></i> Deixe a senha em branco para manter a senha atual.</div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('cfgUsuarioModal')">Cancelar</button>
+      <button class="btn-save" id="btnSalvarUsr" onclick="salvarCfgUsuario()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="minhaSenhaModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title"><i class="ti ti-key"></i> Alterar Minha Senha</div>
+    <div style="background:#f7f7f5;border:1px solid #e5e5e5;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#666"><i class="ti ti-user-circle"></i> <span id="msUserName"></span></div>
+    <div class="frow"><label class="flabel">Senha atual *</label>
+      <div class="senha-wrap"><input class="finput" type="password" id="ms-atual" placeholder="••••••" style="border:none;background:transparent;flex:1"><button class="senha-toggle" onclick="toggleVis('ms-atual','msEye1')" type="button"><i class="ti ti-eye" id="msEye1"></i></button></div>
+    </div>
+    <div class="frow"><label class="flabel">Nova senha *</label>
+      <div class="senha-wrap"><input class="finput" type="password" id="ms-nova" placeholder="mínimo 4 caracteres" style="border:none;background:transparent;flex:1"><button class="senha-toggle" onclick="toggleVis('ms-nova','msEye2')" type="button"><i class="ti ti-eye" id="msEye2"></i></button></div>
+    </div>
+    <div class="frow"><label class="flabel">Confirmar nova senha *</label>
+      <div class="senha-wrap"><input class="finput" type="password" id="ms-confirm" placeholder="repita a nova senha" style="border:none;background:transparent;flex:1"><button class="senha-toggle" onclick="toggleVis('ms-confirm','msEye3')" type="button"><i class="ti ti-eye" id="msEye3"></i></button></div>
+    </div>
+    <div class="login-error" id="msError" style="margin-top:4px"><i class="ti ti-alert-circle"></i> <span id="msErrorMsg"></span></div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('minhaSenhaModal')">Cancelar</button>
+      <button class="btn-save" id="btnSalvarSenha" onclick="salvarMinhaSenha()">Salvar Nova Senha</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SB_URL = 'https://adlmjfpsbexusnuvaoko.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkbG1qZnBzYmV4dXNudXZhb2tvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNjQyMDQsImV4cCI6MjA5NTY0MDIwNH0.3V2aQjVoXt3kDayS4dlu1EorRa1JclHdu-05tjJ3vOM';
+
+var me = null, empId = null, filtro = 'todos', filtroConta = 'todas', selectedIds = [];
+var editId = null, pagarId = null, cfgEmpEditId = null, cfgUsrEditId = null;
+var empresas = [], contasBanc = [], contas = [], usuarios = [];
+var autoRefreshTimer = null;
+
+/* ── SUPABASE API ───────────────────────── */
+function sbHeaders(){
+  return {'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
+}
+async function sbGet(table, query){
+  query = query || '';
+  var r = await fetch(SB_URL+'/rest/v1/'+table+'?'+query, {headers: sbHeaders()});
+  if(!r.ok) throw new Error('Erro ao buscar '+table);
+  return r.json();
+}
+async function sbPost(table, data){
+  var r = await fetch(SB_URL+'/rest/v1/'+table, {
+    method:'POST', headers: Object.assign({},sbHeaders(),{'Prefer':'return=representation'}),
+    body: JSON.stringify(data)
+  });
+  if(!r.ok){ var e=await r.text(); throw new Error(e); }
+  return r.json();
+}
+async function sbPatch(table, id, data){
+  var r = await fetch(SB_URL+'/rest/v1/'+table+'?id=eq.'+id, {
+    method:'PATCH', headers: Object.assign({},sbHeaders(),{'Prefer':'return=representation'}),
+    body: JSON.stringify(data)
+  });
+  if(!r.ok){ var e=await r.text(); throw new Error(e); }
+  return r.json();
+}
+async function sbDelete(table, id){
+  var r = await fetch(SB_URL+'/rest/v1/'+table+'?id=eq.'+id, {
+    method:'DELETE', headers: sbHeaders()
+  });
+  if(!r.ok) throw new Error('Erro ao excluir');
+}
+
+/* ── UTILS ─────────────────────────────── */
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtD(s){if(!s)return '—';var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function fmtV(v){return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function stConta(c){
+  if(c.pago) return 'pago';
+  var h=new Date();h.setHours(0,0,0,0);
+  return new Date(c.vencimento+'T00:00:00')<h?'vencido':'pendente';
+}
+function toast(msg,icon){
+  var t=document.getElementById('toast');
+  t.innerHTML='<i class="ti '+(icon||'ti-check')+'"></i> '+msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+function copiar(txt,msg){
+  navigator.clipboard.writeText(txt).then(function(){toast(msg||'Copiado!','ti-copy');}).catch(function(){});
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function loading(show, txt){
+  var el=document.getElementById('loadingOverlay');
+  if(show){document.getElementById('loadingTxt').textContent=txt||'Carregando...';el.classList.add('show');}
+  else el.classList.remove('show');
+}
+function syncState(state){
+  var dot=document.getElementById('syncDot');
+  dot.className='sync-dot'+(state==='syncing'?' syncing':state==='error'?' error':'');
+  dot.title=state==='syncing'?'Sincronizando...':state==='error'?'Erro de conexão':'Sincronizado';
+}
+function setBtn(id, disabled, txt){
+  var el=document.getElementById(id);if(!el)return;
+  el.disabled=disabled;if(txt)el.textContent=txt;
+}
+function toggleVis(inputId,iconId){
+  var inp=document.getElementById(inputId),icon=document.getElementById(iconId);
+  if(inp.type==='password'){inp.type='text';icon.className='ti ti-eye-off';}
+  else{inp.type='password';icon.className='ti ti-eye';}
+}
+
+/* ── AUTH ───────────────────────────────── */
+async function doLogin(){
+  var u=(document.getElementById('loginUser').value||'').trim().toLowerCase();
+  var p=document.getElementById('loginPass').value;
+  if(!u||!p){toast('Preencha usuário e senha','ti-alert-circle');return;}
+  setBtn('btnEntrar',true,'Entrando...');
+  document.getElementById('loginError').style.display='none';
+  try{
+    var res = await sbGet('usuarios','login=eq.'+encodeURIComponent(u)+'&senha=eq.'+encodeURIComponent(p)+'&select=*');
+    if(!res||!res.length){document.getElementById('loginError').style.display='flex';setBtn('btnEntrar',false,'Entrar');return;}
+    me=res[0];
+    sessionStorage.setItem('cap_sess',me.id);
+    // Load all data FIRST, then show the app
+    await carregarTudo();
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('appScreen').style.display='block';
+    document.getElementById('appScreen').classList.add('active');
+    document.getElementById('headerUser').textContent=me.nome+(me.admin?' ★':'');
+    showPage('contas');
+    renderAll();
+    iniciarAutoRefresh();
+  }catch(e){
+    toast('Erro de conexão. Verifique sua internet.','ti-wifi-off');
+  }
+  setBtn('btnEntrar',false,'Entrar');
+}
+
+function doLogout(){
+  me=null;
+  sessionStorage.removeItem('cap_sess');
+  pararAutoRefresh();
+  document.getElementById('appScreen').style.display='none';
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('painelTrocaSenha').style.display='none';
+  document.getElementById('painelLogin').style.display='block';
+}
+
+/* ── CARREGAR DADOS ─────────────────────── */
+async function carregarTudo(){
+  loading(true,'Carregando dados...');
+  try{
+    var res = await Promise.all([
+      sbGet('empresas','select=*&order=nome'),
+      sbGet('contas_bancarias','select=*'),
+      sbGet('contas','select=*&order=vencimento'),
+      sbGet('usuarios','select=*&order=nome')
+    ]);
+    empresas   = res[0];
+    contasBanc = res[1];
+    contas     = res[2];
+    usuarios   = res[3];
+    if(!empId && empresas.length) empId = empresas[0].id;
+    syncState('ok');
+  }catch(e){
+    syncState('error');
+    toast('Erro ao carregar dados','ti-wifi-off');
+  }
+  loading(false);
+  // Render after data is loaded if app is already visible
+  if(document.getElementById('appScreen').style.display==='block'){
+    renderAll();
+  }
+}
+
+async function recarregarContas(){
+  try{
+    syncState('syncing');
+    contas = await sbGet('contas','select=*&order=vencimento');
+    syncState('ok');
+    renderTabela();
+    renderStats();
+  }catch(e){ syncState('error'); }
+}
+
+function iniciarAutoRefresh(){
+  pararAutoRefresh();
+  autoRefreshTimer = setInterval(function(){ recarregarContas(); }, 30000);
+}
+function pararAutoRefresh(){ if(autoRefreshTimer){ clearInterval(autoRefreshTimer); autoRefreshTimer=null; } }
+
+/* ── NAVEGAÇÃO ──────────────────────────── */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.hnav-btn').forEach(function(x){x.classList.remove('active');});
+  var pid='page'+p.charAt(0).toUpperCase()+p.slice(1);
+  var nid='nav'+p.charAt(0).toUpperCase()+p.slice(1);
+  document.getElementById(pid).classList.add('active');
+  document.getElementById(nid).classList.add('active');
+  if(p==='config') renderConfig();
+}
+
+/* ── RENDER ─────────────────────────────── */
+function onRowCheck(){
+  selectedIds = [];
+  document.querySelectorAll('.cb-row:checked').forEach(function(cb){ selectedIds.push(cb.getAttribute('data-id')); });
+  updateBulkBar();
+}
+function toggleSelectAll(el){
+  var cbs = document.querySelectorAll('.cb-row');
+  cbs.forEach(function(cb){ cb.checked = el.checked; });
+  onRowCheck();
+}
+function updateBulkBar(){
+  var bar = document.getElementById('bulkBar');
+  var info = document.getElementById('bulkInfo');
+  var cbAll = document.getElementById('cbAll');
+  if(selectedIds.length>0){
+    bar.classList.add('show');
+    info.textContent = selectedIds.length + ' conta(s) selecionada(s)';
+  } else {
+    bar.classList.remove('show');
+  }
+  var total = document.querySelectorAll('.cb-row').length;
+  if(cbAll) cbAll.checked = total>0 && selectedIds.length===total;
+}
+function limparSelecao(){
+  selectedIds = [];
+  document.querySelectorAll('.cb-row').forEach(function(cb){ cb.checked=false; });
+  var cbAll = document.getElementById('cbAll');
+  if(cbAll) cbAll.checked = false;
+  updateBulkBar();
+}
+async function bulkPagar(){
+  var pendentes = selectedIds.filter(function(id){
+    var c = contas.find(function(x){return x.id===id;});
+    return c && !c.pago;
+  });
+  if(!pendentes.length){ toast('Todas as selecionadas já estão pagas','ti-info-circle'); return; }
+  if(!confirm('Marcar '+pendentes.length+' conta(s) como pagas na data de hoje?')) return;
+  var hoje = new Date().toISOString().slice(0,10);
+  setBtn('btnConfirmarImport',true);
+  try{
+    syncState('syncing');
+    for(var i=0;i<pendentes.length;i++){
+      var updated = await sbPatch('contas',pendentes[i],{pago:true,dt_pagamento:hoje,pago_por:me.nome});
+      contas = contas.map(function(c){return c.id===pendentes[i]?updated[0]:c;});
+    }
+    syncState('ok');
+    limparSelecao();
+    renderAll();
+    toast(pendentes.length+' conta(s) marcada(s) como pagas!','ti-circle-check');
+  }catch(e){ syncState('error'); toast('Erro ao atualizar','ti-alert-circle'); }
+}
+async function bulkExcluir(){
+  if(!confirm('Excluir '+selectedIds.length+' conta(s)? Não pode ser desfeito.')) return;
+  try{
+    syncState('syncing');
+    for(var i=0;i<selectedIds.length;i++){
+      await sbDelete('contas',selectedIds[i]);
+      contas = contas.filter(function(c){return c.id!==selectedIds[i];});
+    }
+    syncState('ok');
+    limparSelecao();
+    renderAll();
+    toast('Contas excluídas','ti-trash');
+  }catch(e){ syncState('error'); toast('Erro ao excluir','ti-alert-circle'); }
+}
+function renderAll(){ renderEmpresas(); renderStats(); renderTabela(); renderFiltroContaSelect(); }
+function renderFiltroContaSelect(){
+  var cb=contasBanc.filter(function(x){return x.empresa_id===empId;});
+  var sel=document.getElementById('filtroContaSelect');
+  if(!sel) return;
+  sel.innerHTML='<option value="todas">Todas as contas</option>'+cb.map(function(c){
+    return '<option value="'+c.nome.replace(/"/g,'&quot;')+'"'+(c.nome===filtroConta?' selected':'')+'>'+c.nome+'</option>';
+  }).join('');
+  sel.value=filtroConta;
+}
+
+function renderEmpresas(){
+  var h=empresas.map(function(e){
+    return '<button class="tab-emp'+(e.id===empId?' active':'')+'" onclick="setEmp(\''+e.id+'\')">'+esc(e.nome)+'</button>';
+  }).join('');
+  document.getElementById('empresaBar').innerHTML=h;
+}
+function setEmp(id){ empId=id; filtroConta='todas'; selectedIds=[]; renderStats(); renderTabela(); renderEmpresas(); renderFiltroContaSelect(); }
+function limparFiltroData(){
+  var de=document.getElementById('filtroDataDe');
+  var ate=document.getElementById('filtroDataAte');
+  if(de) de.value='';
+  if(ate) ate.value='';
+  renderStats();
+  renderTabela();
+}
+function setFiltroConta(v){
+  filtroConta=v;
+  selectedIds=[];
+  renderStats();
+  renderTabela();
+}
+function setFilter(f){
+  filtro=f;
+  document.querySelectorAll('.fbtn').forEach(function(b){b.classList.remove('active');});
+  var m={todos:'f-todos',pendente:'f-pend',vencido:'f-venc',pago:'f-pago'};
+  var el=document.querySelector('.fbtn.'+m[f]);
+  if(el) el.classList.add('active');
+  renderTabela();
+}
+function getListaFiltrada(){
+  var lista = contas.filter(function(c){return c.empresa_id===empId;});
+  // Apply conta filter
+  if(filtroConta && filtroConta!=='todas') lista=lista.filter(function(c){return c.conta_bancaria===filtroConta;});
+  // Apply date filters
+  var dataDe  = document.getElementById('filtroDataDe')  ? document.getElementById('filtroDataDe').value  : '';
+  var dataAte = document.getElementById('filtroDataAte') ? document.getElementById('filtroDataAte').value : '';
+  if(dataDe)  lista=lista.filter(function(c){return c.vencimento>=dataDe;});
+  if(dataAte) lista=lista.filter(function(c){return c.vencimento<=dataAte;});
+  return lista;
+}
+
+function renderStats(){
+  // Use filtered list for stats (respects conta + date filters, but NOT status filter)
+  var lista = getListaFiltrada();
+  var pend=lista.filter(function(c){return stConta(c)==='pendente';});
+  var venc=lista.filter(function(c){return stConta(c)==='vencido';});
+  var pago=lista.filter(function(c){return stConta(c)==='pago';});
+  var sp=pend.reduce(function(s,c){return s+Number(c.valor);},0);
+  var sv=venc.reduce(function(s,c){return s+Number(c.valor);},0);
+  var spago=pago.reduce(function(s,c){return s+Number(c.valor);},0);
+  // Show filter indicator
+  var temFiltro = (filtroConta&&filtroConta!=='todas') || 
+    (document.getElementById('filtroDataDe')&&document.getElementById('filtroDataDe').value) ||
+    (document.getElementById('filtroDataAte')&&document.getElementById('filtroDataAte').value);
+  var labelSuffix = temFiltro ? ' <span style="font-size:10px;color:#aaa;font-weight:400">(filtrado)</span>' : '';
+  document.getElementById('statsGrid').innerHTML=
+    '<div class="stat-card"><div class="stat-label">Pendentes'+labelSuffix+'</div><div class="stat-value sv-pend">'+pend.length+'</div><div class="stat-sub sv-pend">'+fmtV(sp)+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Vencidos'+labelSuffix+'</div><div class="stat-value sv-venc">'+venc.length+'</div><div class="stat-sub sv-venc">'+fmtV(sv)+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Pagos'+labelSuffix+'</div><div class="stat-value sv-pago">'+pago.length+'</div><div class="stat-sub sv-pago">'+fmtV(spago)+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Total'+labelSuffix+'</div><div class="stat-value sv-tot">'+lista.length+'</div><div class="stat-sub" style="color:#888">contas</div></div>';
+}
+function renderTabela(){
+  var lista = getListaFiltrada();
+  if(filtro!=='todos') lista=lista.filter(function(c){return stConta(c)===filtro;});
+  lista.sort(function(a,b){return a.vencimento>b.vencimento?1:-1;});
+  var tbody=document.getElementById('contasBody');
+  if(!lista.length){tbody.innerHTML='<tr><td colspan="8" class="empty-cell"><i class="ti ti-inbox empty-icon"></i>Nenhuma conta encontrada</td></tr>';return;}
+  tbody.innerHTML=lista.map(function(c){
+    var s=stConta(c);
+    var bdg='<span class="badge '+(s==='pendente'?'bp':s==='vencido'?'bv':'bg')+'">'+(s==='pendente'?'Pendente':s==='vencido'?'Vencido':'Pago')+'</span>';
+    var cod=c.codigo?'<span class="code-prev" onclick="verCod(\''+c.id+'\')" title="Ver código completo">'+esc(c.codigo)+'</span>':'<span style="color:#aaa;font-size:12px">—</span>';
+    var dtpago=c.pago&&c.dt_pagamento?'<div class="cell-sub">Pago: '+fmtD(c.dt_pagamento)+'</div>':'';
+    var apagar=!c.pago
+      ?'<button class="bact bact-pay" onclick="openPagar(\''+c.id+'\')"><i class="ti ti-check"></i> Pagar</button>'
+      :'<button class="bact" onclick="desfazer(\''+c.id+'\')" title="Desfazer"><i class="ti ti-rotate-left"></i> Desfazer</button>';
+    return '<tr>'
+      +'<td style="width:36px"><input type="checkbox" class="cb-row" data-id="'+c.id+'" onclick="onRowCheck()" '+(selectedIds.indexOf(c.id)>=0?'checked':'')+' ></td>'
+      +'<td><div style="font-weight:700;font-size:14px;color:#1a1a18">'+fmtD(c.vencimento)+'</div>'+dtpago+'</td>'
+      +'<td><div class="cell-main">'+esc(c.fornecedor)+'</div><div class="cell-sub">'+esc(c.descricao||'—')+'</div></td>'
+      +'<td class="cell-val">'+fmtV(c.valor)+'</td>'
+      +'<td class="cell-conta">'+esc(c.conta_bancaria)+'</td>'
+      +'<td>'+cod+'</td>'+'<td>'+bdg+'</td>'
+      +'<td class="cell-by">'+esc(c.criado_por)+'</td>'
+      +'<td><div class="row-acts">'+apagar
+      +'<button class="bact" onclick="editarConta(\''+c.id+'\')"><i class="ti ti-edit"></i></button>'
+      +'<button class="bact bact-del" onclick="excluir(\''+c.id+'\')"><i class="ti ti-trash"></i></button>'
+      +'</div></td></tr>';
+  }).join('');
+}
+
+/* ── CONTA MODAL ────────────────────────── */
+function openNovaConta(){
+  editId=null;
+  document.getElementById('contaModalTitle').textContent='Nova Conta';
+  ['f-forn','f-desc','f-valor','f-venc','f-codigo'].forEach(function(id){document.getElementById(id).value='';});
+  populaContas(null);
+  openModal('contaModal');
+}
+function editarConta(id){
+  editId=id;
+  var c=contas.find(function(x){return x.id===id;});if(!c)return;
+  document.getElementById('contaModalTitle').textContent='Editar Conta';
+  document.getElementById('f-forn').value=c.fornecedor;
+  document.getElementById('f-desc').value=c.descricao||'';
+  document.getElementById('f-valor').value=c.valor;
+  document.getElementById('f-venc').value=c.vencimento;
+  document.getElementById('f-codigo').value=c.codigo||'';
+  populaContas(c.conta_bancaria);
+  openModal('contaModal');
+}
+function populaContas(sel){
+  var cb=contasBanc.filter(function(x){return x.empresa_id===empId;});
+  document.getElementById('f-conta').innerHTML=cb.map(function(c){
+    return '<option value="'+esc(c.nome)+'"'+(c.nome===sel?' selected':'')+'>'+esc(c.nome)+'</option>';
+  }).join('');
+}
+async function salvarConta(){
+  var forn=(document.getElementById('f-forn').value||'').trim();
+  var val=parseFloat(document.getElementById('f-valor').value);
+  var venc=document.getElementById('f-venc').value;
+  var conta=document.getElementById('f-conta').value;
+  if(!forn||!val||!venc||!conta){toast('Preencha os campos obrigatórios (*)','ti-alert-circle');return;}
+  setBtn('btnSalvarConta',true,'Salvando...');
+  try{
+    syncState('syncing');
+    if(editId){
+      var updated=await sbPatch('contas',editId,{fornecedor:forn,descricao:document.getElementById('f-desc').value.trim(),valor:val,vencimento:venc,conta_bancaria:conta,codigo:document.getElementById('f-codigo').value.trim()});
+      contas=contas.map(function(c){return c.id===editId?updated[0]:c;});
+      toast('Conta atualizada');
+    }else{
+      var novo=await sbPost('contas',{empresa_id:empId,fornecedor:forn,descricao:document.getElementById('f-desc').value.trim(),valor:val,vencimento:venc,conta_bancaria:conta,codigo:document.getElementById('f-codigo').value.trim(),pago:false,criado_por:me.nome});
+      contas.push(novo[0]);
+      toast('Conta adicionada','ti-circle-plus');
+    }
+    syncState('ok');
+    closeModal('contaModal');renderAll();
+  }catch(e){syncState('error');toast('Erro ao salvar. Tente novamente.','ti-alert-circle');}
+  setBtn('btnSalvarConta',false,'Salvar');
+}
+
+/* ── PAGAR ──────────────────────────────── */
+function openPagar(id){
+  pagarId=id;
+  var c=contas.find(function(x){return x.id===id;});if(!c)return;
+  document.getElementById('pagarBox').innerHTML='<div class="pagar-forn">'+esc(c.fornecedor)+'</div><div class="pagar-meta">'+fmtV(c.valor)+' · Venc: '+fmtD(c.vencimento)+' · '+esc(c.conta_bancaria)+'</div>';
+  document.getElementById('pagarCodigo').innerHTML=c.codigo
+    ?'<label class="flabel">Código de pagamento</label><div class="code-block" onclick="copiar(this.textContent,\'Código copiado!\')">'+esc(c.codigo)+'</div><div class="copy-hint"><i class="ti ti-copy" style="font-size:13px"></i> Clique para copiar</div>':'';
+  document.getElementById('p-data').value=new Date().toISOString().slice(0,10);
+  document.getElementById('p-obs').value='';
+  openModal('pagarModal');
+}
+async function confirmarPagamento(){
+  var c=contas.find(function(x){return x.id===pagarId;});if(!c)return;
+  setBtn('btnConfirmarPag',true,'Salvando...');
+  try{
+    syncState('syncing');
+    var updated=await sbPatch('contas',pagarId,{pago:true,dt_pagamento:document.getElementById('p-data').value,obs_pagamento:document.getElementById('p-obs').value,pago_por:me.nome});
+    contas=contas.map(function(x){return x.id===pagarId?updated[0]:x;});
+    syncState('ok');
+    closeModal('pagarModal');renderAll();toast('Pagamento registrado!','ti-circle-check');
+  }catch(e){syncState('error');toast('Erro ao registrar pagamento','ti-alert-circle');}
+  setBtn('btnConfirmarPag',false,'Confirmar');
+}
+async function desfazer(id){
+  if(!confirm('Desfazer o registro de pagamento?'))return;
+  try{
+    syncState('syncing');
+    var updated=await sbPatch('contas',id,{pago:false,dt_pagamento:null,obs_pagamento:null,pago_por:null});
+    contas=contas.map(function(x){return x.id===id?updated[0]:x;});
+    syncState('ok');renderAll();toast('Pagamento desfeito','ti-rotate-left');
+  }catch(e){syncState('error');toast('Erro ao desfazer','ti-alert-circle');}
+}
+async function excluir(id){
+  if(!confirm('Excluir esta conta? Não pode ser desfeito.'))return;
+  try{
+    syncState('syncing');
+    await sbDelete('contas',id);
+    contas=contas.filter(function(c){return c.id!==id;});
+    syncState('ok');renderAll();toast('Conta excluída','ti-trash');
+  }catch(e){syncState('error');toast('Erro ao excluir','ti-alert-circle');}
+}
+function verCod(id){
+  var c=contas.find(function(x){return x.id===id;});if(!c||!c.codigo)return;
+  document.getElementById('codigoTxt').textContent=c.codigo;
+  openModal('codigoModal');
+}
+
+/* ── CONFIG ─────────────────────────────── */
+function renderConfig(){
+  var isAdmin=me&&me.admin;
+  document.getElementById('cfgAdminOnly').style.display=isAdmin?'block':'none';
+  document.getElementById('cfgSemPermissao').style.display=isAdmin?'none':'block';
+  if(!isAdmin)return;
+  renderCfgEmpresas();renderCfgUsuarios();
+}
+function renderCfgEmpresas(){
+  var el=document.getElementById('cfgEmpresasList');
+  if(!empresas.length){el.innerHTML='<div class="cfg-empty">Nenhuma empresa cadastrada.</div>';return;}
+  el.innerHTML=empresas.map(function(e){
+    var cbs=contasBanc.filter(function(x){return x.empresa_id===e.id;});
+    var chips=cbs.map(function(c){return '<span class="chip">'+esc(c.nome)+'</span>';}).join('');
+    return '<div class="cfg-item"><div class="cfg-item-info"><div class="cfg-item-name"><i class="ti ti-building" style="color:#aaa"></i> '+esc(e.nome)+'</div><div class="cfg-item-sub">'+cbs.length+' conta(s) bancária(s)</div><div class="contas-chips" style="margin-top:8px">'+chips+'</div></div>'
+      +'<div class="cfg-item-acts"><button class="btn-sm" onclick="openCfgEmpresa(\''+e.id+'\')"><i class="ti ti-edit"></i> Editar</button><button class="btn-sm btn-sm-danger" onclick="excluirEmpresa(\''+e.id+'\')"><i class="ti ti-trash"></i></button></div></div>';
+  }).join('');
+}
+function renderCfgUsuarios(){
+  var el=document.getElementById('cfgUsuariosList');
+  if(!usuarios.length){el.innerHTML='<div class="cfg-empty">Nenhum usuário cadastrado.</div>';return;}
+  el.innerHTML=usuarios.map(function(u){
+    var badge=u.admin?'<span class="badge badge-admin"><i class="ti ti-shield" style="font-size:11px"></i> Admin</span>':'';
+    var prot=u.id===me.id?'<span style="font-size:11px;color:#aaa">(você)</span>':'';
+    return '<div class="cfg-item"><div class="cfg-item-info"><div class="cfg-item-name">'+esc(u.nome)+' '+badge+' '+prot+'</div><div class="cfg-item-sub">Login: <strong>'+esc(u.login)+'</strong></div></div>'
+      +'<div class="cfg-item-acts"><button class="btn-sm" onclick="openCfgUsuario(\''+u.id+'\')"><i class="ti ti-edit"></i> Editar</button>'
+      +(u.id!==me.id?'<button class="btn-sm btn-sm-danger" onclick="excluirUsuario(\''+u.id+'\')"><i class="ti ti-trash"></i></button>':'')
+      +'</div></div>';
+  }).join('');
+}
+
+/* ── CONFIG: EMPRESA ────────────────────── */
+function openCfgEmpresa(id){
+  cfgEmpEditId=id;
+  document.getElementById('cfgEmpModalTitle').textContent=id?'Editar Empresa':'Nova Empresa';
+  document.getElementById('cfgCBList').innerHTML='';
+  if(id){
+    var e=empresas.find(function(x){return x.id===id;});
+    document.getElementById('ce-nome').value=e?e.nome:'';
+    var cbs=contasBanc.filter(function(x){return x.empresa_id===id;});
+    cbs.forEach(function(c){addCfgCBWithVal(c.nome,c.id);});
+  }else{
+    document.getElementById('ce-nome').value='';
+    addCfgCBWithVal('',null);addCfgCBWithVal('',null);
+  }
+  openModal('cfgEmpresaModal');
+}
+function addCfgCB(){addCfgCBWithVal('',null);}
+function addCfgCBWithVal(val,cbId){
+  var d=document.createElement('div');
+  d.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px';
+  d.setAttribute('data-cb-id',cbId||'');
+  d.innerHTML='<input class="finput cfg-cb-inp" value="'+esc(val)+'" placeholder="Ex: Bradesco CC 0001-2" style="flex:1"><button type="button" onclick="this.parentNode.remove()" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:18px;padding:0 4px;display:flex;align-items:center"><i class="ti ti-x"></i></button>';
+  document.getElementById('cfgCBList').appendChild(d);
+}
+async function salvarCfgEmpresa(){
+  var nome=(document.getElementById('ce-nome').value||'').trim();
+  if(!nome){toast('Informe o nome da empresa','ti-alert-circle');return;}
+  var novasContas=[];
+  document.querySelectorAll('#cfgCBList > div').forEach(function(d){
+    var inp=d.querySelector('.cfg-cb-inp');
+    var cbId=d.getAttribute('data-cb-id');
+    if(inp&&inp.value.trim()) novasContas.push({nome:inp.value.trim(),id:cbId||null});
+  });
+  if(!novasContas.length){toast('Adicione ao menos uma conta bancária','ti-alert-circle');return;}
+  setBtn('btnSalvarEmp',true,'Salvando...');
+  try{
+    syncState('syncing');
+    var eId;
+    if(cfgEmpEditId){
+      await sbPatch('empresas',cfgEmpEditId,{nome:nome});
+      eId=cfgEmpEditId;
+      empresas=empresas.map(function(e){return e.id===cfgEmpEditId?Object.assign({},e,{nome:nome}):e;});
+      // remove contas bancárias antigas e recria
+      var oldCBs=contasBanc.filter(function(x){return x.empresa_id===eId;});
+      for(var i=0;i<oldCBs.length;i++) await sbDelete('contas_bancarias',oldCBs[i].id);
+      contasBanc=contasBanc.filter(function(x){return x.empresa_id!==eId;});
+      toast('Empresa atualizada');
+    }else{
+      var res=await sbPost('empresas',{nome:nome});
+      eId=res[0].id;
+      empresas.push(res[0]);
+      toast('Empresa criada!','ti-building');
+    }
+    for(var j=0;j<novasContas.length;j++){
+      var cb=await sbPost('contas_bancarias',{empresa_id:eId,nome:novasContas[j].nome});
+      contasBanc.push(cb[0]);
+    }
+    if(!empId) empId=eId;
+    syncState('ok');
+    closeModal('cfgEmpresaModal');renderCfgEmpresas();renderEmpresas();
+  }catch(e){syncState('error');toast('Erro ao salvar empresa','ti-alert-circle');}
+  setBtn('btnSalvarEmp',false,'Salvar');
+}
+async function excluirEmpresa(id){
+  var e=empresas.find(function(x){return x.id===id;});
+  var nContas=contas.filter(function(c){return c.empresa_id===id;}).length;
+  var msg='Excluir a empresa "'+e.nome+'"?';
+  if(nContas>0) msg+=' Atenção: '+nContas+' conta(s) lançada(s) também serão removidas.';
+  if(!confirm(msg))return;
+  try{
+    syncState('syncing');
+    await sbDelete('empresas',id);
+    empresas=empresas.filter(function(x){return x.id!==id;});
+    contasBanc=contasBanc.filter(function(x){return x.empresa_id!==id;});
+    contas=contas.filter(function(c){return c.empresa_id!==id;});
+    if(empId===id) empId=empresas[0]?empresas[0].id:null;
+    syncState('ok');renderCfgEmpresas();renderAll();toast('Empresa excluída','ti-trash');
+  }catch(e){syncState('error');toast('Erro ao excluir empresa','ti-alert-circle');}
+}
+
+/* ── CONFIG: USUÁRIO ────────────────────── */
+function openCfgUsuario(id){
+  cfgUsrEditId=id;
+  document.getElementById('cfgUsrModalTitle').textContent=id?'Editar Usuário':'Novo Usuário';
+  document.getElementById('cu-edit-note').style.display=id?'block':'none';
+  if(id){
+    var u=usuarios.find(function(x){return x.id===id;});
+    document.getElementById('cu-nome').value=u?u.nome:'';
+    document.getElementById('cu-user').value=u?u.login:'';
+    document.getElementById('cu-pass').value='';
+    document.getElementById('cu-admin').value=u&&u.admin?'1':'0';
+  }else{
+    document.getElementById('cu-nome').value='';
+    document.getElementById('cu-user').value='';
+    document.getElementById('cu-pass').value='';
+    document.getElementById('cu-admin').value='0';
+  }
+  openModal('cfgUsuarioModal');
+}
+async function salvarCfgUsuario(){
+  var nome=(document.getElementById('cu-nome').value||'').trim();
+  var login=(document.getElementById('cu-user').value||'').trim().toLowerCase();
+  var pass=document.getElementById('cu-pass').value;
+  var adm=document.getElementById('cu-admin').value==='1';
+  if(!nome||!login){toast('Preencha nome e login','ti-alert-circle');return;}
+  var dup=usuarios.find(function(u){return u.login.toLowerCase()===login&&u.id!==cfgUsrEditId;});
+  if(dup){toast('Este login já está em uso','ti-alert-circle');return;}
+  setBtn('btnSalvarUsr',true,'Salvando...');
+  try{
+    syncState('syncing');
+    if(cfgUsrEditId){
+      var data={nome:nome,login:login,admin:adm};
+      if(pass) data.senha=pass;
+      var updated=await sbPatch('usuarios',cfgUsrEditId,data);
+      usuarios=usuarios.map(function(u){return u.id===cfgUsrEditId?updated[0]:u;});
+      if(me.id===cfgUsrEditId){me=updated[0];document.getElementById('headerUser').textContent=me.nome+(me.admin?' ★':'');}
+      toast('Usuário atualizado','ti-user');
+    }else{
+      if(!pass){toast('Informe uma senha para o novo usuário','ti-alert-circle');setBtn('btnSalvarUsr',false,'Salvar');return;}
+      var novo=await sbPost('usuarios',{nome:nome,login:login,senha:pass,admin:adm});
+      usuarios.push(novo[0]);
+      toast('Usuário criado!','ti-user-plus');
+    }
+    syncState('ok');closeModal('cfgUsuarioModal');renderCfgUsuarios();
+  }catch(e){syncState('error');toast('Erro ao salvar usuário','ti-alert-circle');}
+  setBtn('btnSalvarUsr',false,'Salvar');
+}
+async function excluirUsuario(id){
+  if(id===me.id){toast('Você não pode excluir seu próprio usuário','ti-alert-circle');return;}
+  var u=usuarios.find(function(x){return x.id===id;});
+  if(!confirm('Excluir o usuário "'+u.nome+'"?'))return;
+  try{
+    syncState('syncing');
+    await sbDelete('usuarios',id);
+    usuarios=usuarios.filter(function(x){return x.id!==id;});
+    syncState('ok');renderCfgUsuarios();toast('Usuário excluído','ti-trash');
+  }catch(e){syncState('error');toast('Erro ao excluir','ti-alert-circle');}
+}
+
+/* ── ALTERAR SENHA (LOGIN) ──────────────── */
+function mostrarTrocaSenha(){
+  document.getElementById('painelLogin').style.display='none';
+  document.getElementById('painelTrocaSenha').style.display='block';
+  document.getElementById('tsError').style.display='none';
+  document.getElementById('tsSuccess').style.display='none';
+  ['tsUser','tsAtual','tsNova','tsConfirm'].forEach(function(id){document.getElementById(id).value='';});
+}
+function voltarLogin(){
+  document.getElementById('painelTrocaSenha').style.display='none';
+  document.getElementById('painelLogin').style.display='block';
+}
+async function confirmarTrocaSenha(){
+  var user=(document.getElementById('tsUser').value||'').trim().toLowerCase();
+  var atual=document.getElementById('tsAtual').value;
+  var nova=document.getElementById('tsNova').value;
+  var conf=document.getElementById('tsConfirm').value;
+  var errEl=document.getElementById('tsError'),errMsg=document.getElementById('tsErrorMsg');
+  errEl.style.display='none';document.getElementById('tsSuccess').style.display='none';
+  setBtn('btnTrocar',true,'Salvando...');
+  try{
+    var res=await sbGet('usuarios','login=eq.'+encodeURIComponent(user)+'&senha=eq.'+encodeURIComponent(atual)+'&select=id');
+    if(!res||!res.length){errMsg.textContent='Usuário ou senha atual incorretos.';errEl.style.display='flex';setBtn('btnTrocar',false,'Alterar Senha');return;}
+    if(nova.length<4){errMsg.textContent='A nova senha deve ter pelo menos 4 caracteres.';errEl.style.display='flex';setBtn('btnTrocar',false,'Alterar Senha');return;}
+    if(nova!==conf){errMsg.textContent='A confirmação não confere com a nova senha.';errEl.style.display='flex';setBtn('btnTrocar',false,'Alterar Senha');return;}
+    await sbPatch('usuarios',res[0].id,{senha:nova});
+    document.getElementById('tsSuccess').style.display='block';
+    setTimeout(voltarLogin,2000);
+  }catch(e){errMsg.textContent='Erro de conexão. Tente novamente.';errEl.style.display='flex';}
+  setBtn('btnTrocar',false,'Alterar Senha');
+}
+
+/* ── ALTERAR SENHA (LOGADO) ─────────────── */
+function openMinhaSenha(){
+  document.getElementById('msUserName').textContent=me.nome;
+  ['ms-atual','ms-nova','ms-confirm'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('msError').style.display='none';
+  openModal('minhaSenhaModal');
+}
+async function salvarMinhaSenha(){
+  var atual=document.getElementById('ms-atual').value;
+  var nova=document.getElementById('ms-nova').value;
+  var conf=document.getElementById('ms-confirm').value;
+  var errEl=document.getElementById('msError'),errMsg=document.getElementById('msErrorMsg');
+  errEl.style.display='none';
+  if(atual!==me.senha){errMsg.textContent='Senha atual incorreta.';errEl.style.display='flex';return;}
+  if(nova.length<4){errMsg.textContent='A nova senha deve ter pelo menos 4 caracteres.';errEl.style.display='flex';return;}
+  if(nova!==conf){errMsg.textContent='A confirmação não confere.';errEl.style.display='flex';return;}
+  setBtn('btnSalvarSenha',true,'Salvando...');
+  try{
+    await sbPatch('usuarios',me.id,{senha:nova});
+    me.senha=nova;
+    closeModal('minhaSenhaModal');toast('Senha alterada com sucesso!','ti-circle-check');
+  }catch(e){errMsg.textContent='Erro ao salvar. Tente novamente.';errEl.style.display='flex';}
+  setBtn('btnSalvarSenha',false,'Salvar Nova Senha');
+}
+
+/* ── EVENTOS ────────────────────────────── */
+document.querySelectorAll('.overlay').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open');});
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(function(m){m.classList.remove('open');});
+});
+
+/* ── BOOT ───────────────────────────────── */
+window.addEventListener('DOMContentLoaded',async function(){
+  var sess=sessionStorage.getItem('cap_sess');
+  if(sess){
+    loading(true,'Verificando sessão...');
+    try{
+      var res=await sbGet('usuarios','id=eq.'+sess+'&select=*');
+      if(res&&res.length){
+        me=res[0];
+        await carregarTudo();
+        document.getElementById('loginScreen').style.display='none';
+        document.getElementById('loginScreen').classList.remove('active');
+        document.getElementById('appScreen').style.display='block';
+        document.getElementById('appScreen').classList.add('active');
+        document.getElementById('headerUser').textContent=me.nome+(me.admin?' ★':'');
+        showPage('contas');
+        renderAll();
+        iniciarAutoRefresh();
+        loading(false);return;
+      }
+    }catch(e){}
+    loading(false);
+  }
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginScreen').classList.add('active');
+  
+});
+
+/* ── IMPORTAÇÃO DE PLANILHA ─────────────── */
+var importRows = [];
+
+function triggerImport(){
+  var el = document.getElementById('importFile');
+  el.value = '';
+  el.onchange = null;
+  el.onchange = function(ev){
+    var files = ev.target.files || this.files;
+    var f = files && files[0];
+    console.log('triggerImport onchange fired, file:', f ? f.name : 'none');
+    if(!f){
+      showImportStatus('error','Nenhum arquivo selecionado.');
+      openModal('importModal');
+      return;
+    }
+    // Read file directly here instead of passing to importarPlanilha
+    processarArquivoImport(f);
+  };
+  el.click();
+}
+
+function processarArquivoImport(file){
+  document.getElementById('importStatus').innerHTML = '<div style="background:#e6f1fb;border:1px solid #b5d4f4;border-radius:8px;padding:10px 14px;font-size:13px;color:#185fa5;margin-bottom:12px"><i class="ti ti-loader"></i> Lendo arquivo...</div>';
+  document.getElementById('importPreview').innerHTML = '';
+  document.getElementById('btnConfirmarImport').style.display='none';
+  openModal('importModal');
+  
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var data = new Uint8Array(e.target.result);
+      var wb = XLSX.read(data, {type:'array', cellDates:true});
+      if(!wb||!wb.SheetNames||!wb.SheetNames.length){ showImportStatus('error','Arquivo inválido ou vazio.'); return; }
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      if(!rows||rows.length<2){ showImportStatus('error','Planilha vazia ou sem dados.'); return; }
+
+      // Find the REAL header row: must have FORNECEDOR AND VALOR AND VENCIMENTO as SEPARATE cells
+      var headerIdx = -1;
+      for(var i=0;i<rows.length;i++){
+        var row = rows[i];
+        // Each cell must individually contain the keyword (not all in one cell)
+        var hasForn  = row.some(function(c){ var s=(c+'').toUpperCase().trim(); return s==='FORNECEDOR'||s==='FORNECEDOR *'; });
+        var hasValor = row.some(function(c){ var s=(c+'').toUpperCase().trim(); return s.indexOf('VALOR')===0; });
+        var hasVenc  = row.some(function(c){ var s=(c+'').toUpperCase().trim(); return s.indexOf('VENCIMENTO')===0; });
+        if(hasForn && hasValor && hasVenc){ headerIdx=i; break; }
+      }
+      if(headerIdx<0){ showImportStatus('error','Linha de cabeçalho não encontrada. Certifique-se de usar a planilha modelo sem alterar os cabeçalhos.'); return; }
+      console.log('Header na linha:', headerIdx, rows[headerIdx]);
+
+      var headers = rows[headerIdx].map(function(h){ return (h+'').toUpperCase().trim(); });
+      console.log('Headers encontrados:', headers);
+      
+      // Search by multiple possible names
+      function findCol(terms){
+        for(var i=0;i<headers.length;i++){
+          for(var t=0;t<terms.length;t++){
+            if(headers[i].indexOf(terms[t])>=0) return i;
+          }
+        }
+        return -1;
+      }
+      
+      var idxForn  = findCol(['FORNECEDOR']);
+      var idxDesc  = findCol(['DESCRI']);
+      var idxValor = findCol(['VALOR']);
+      var idxVenc  = findCol(['VENCIMENTO','VENC']);
+      var idxConta = findCol(['CONTA PAGADORA','CONTA PAG','PAGADORA']);
+      var idxCod   = findCol(['CÓDIGO','CODIGO','PIX','BARRAS','CHAVE']);
+      var idxEmp   = findCol(['EMPRESA']);
+      
+      console.log('Colunas: forn='+idxForn+' valor='+idxValor+' venc='+idxVenc+' conta='+idxConta+' emp='+idxEmp);
+      
+      if(idxForn<0||idxValor<0||idxVenc<0||idxConta<0||idxEmp<0){
+        showImportStatus('error','Colunas obrigatórias não encontradas. Cabeçalhos detectados: '+headers.join(' | '));
+        return;
+      }
+
+      importRows = [];
+      var erros = [];
+
+      for(var r=headerIdx+1; r<rows.length; r++){
+        var row = rows[r];
+        var forn = (row[idxForn]+'').trim();
+        if(!forn) continue;
+
+        var valorRaw = row[idxValor];
+        var valor = parseFloat((valorRaw+'').replace(',','.'));
+        if(isNaN(valor)||valor<=0){ erros.push('Linha '+(r+1)+': valor inválido ("'+valorRaw+'")'); continue; }
+
+        var vencRaw = row[idxVenc];
+        var vencStr = '';
+        if(vencRaw instanceof Date){
+          vencStr = vencRaw.toISOString().slice(0,10);
+        } else {
+          var vencTxt = (vencRaw+'').trim();
+          var mm = vencTxt.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          if(mm) vencStr = mm[3]+'-'+mm[2].padStart(2,'0')+'-'+mm[1].padStart(2,'0');
+          else if(vencTxt.match(/\d{4}-\d{2}-\d{2}/)) vencStr = vencTxt.slice(0,10);
+          else if(!isNaN(vencTxt)&&vencTxt.length>0){
+            var dd = new Date(Math.round((parseFloat(vencTxt)-25569)*86400*1000));
+            vencStr = dd.toISOString().slice(0,10);
+          }
+        }
+        if(!vencStr){ erros.push('Linha '+(r+1)+': data inválida ("'+vencRaw+'")'); continue; }
+
+        var contaNome = idxConta>=0?(row[idxConta]+'').trim():'';
+        var empNome   = idxEmp>=0?(row[idxEmp]+'').trim():'';
+
+        var emp = empresas.find(function(e){ return e.nome.trim().toUpperCase()===empNome.toUpperCase(); });
+        if(!emp){ erros.push('Linha '+(r+1)+': empresa "'+empNome+'" não encontrada'); continue; }
+
+        var cb = contasBanc.find(function(c){ return c.empresa_id===emp.id && c.nome.trim().toUpperCase()===contaNome.toUpperCase(); });
+        if(!cb){ erros.push('Linha '+(r+1)+': conta "'+contaNome+'" não encontrada na empresa "'+empNome+'"'); continue; }
+
+        importRows.push({
+          empresa_id: emp.id,
+          fornecedor: forn,
+          descricao: idxDesc>=0?(row[idxDesc]+'').trim():'',
+          valor: valor,
+          vencimento: vencStr,
+          conta_bancaria: contaNome,
+          codigo: idxCod>=0?(row[idxCod]+'').trim():'',
+          pago: false,
+          criado_por: me.nome
+        });
+      }
+
+      var html = '';
+      if(importRows.length>0){
+        html += '<div style="background:#eaf3de;border:1px solid #c0dd97;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#3b6d11"><i class="ti ti-circle-check"></i> <strong>'+importRows.length+' conta(s)</strong> prontas para importar</div>';
+        html += '<div style="max-height:200px;overflow-y:auto;border:1px solid #e5e5e5;border-radius:8px;margin-bottom:12px"><table style="width:100%;border-collapse:collapse;font-size:12px">';
+        html += '<thead><tr style="background:#f7f7f5"><th style="padding:7px 10px;text-align:left;color:#888;border-bottom:1px solid #e5e5e5">Fornecedor</th><th style="padding:7px 10px;text-align:left;color:#888;border-bottom:1px solid #e5e5e5">Valor</th><th style="padding:7px 10px;text-align:left;color:#888;border-bottom:1px solid #e5e5e5">Vencimento</th><th style="padding:7px 10px;text-align:left;color:#888;border-bottom:1px solid #e5e5e5">Empresa</th></tr></thead><tbody>';
+        importRows.forEach(function(r){
+          var emp = empresas.find(function(e){return e.id===r.empresa_id;});
+          html += '<tr><td style="padding:6px 10px;border-bottom:1px solid #f0efe9">'+esc(r.fornecedor)+'</td><td style="padding:6px 10px;border-bottom:1px solid #f0efe9">'+fmtV(r.valor)+'</td><td style="padding:6px 10px;border-bottom:1px solid #f0efe9">'+fmtD(r.vencimento)+'</td><td style="padding:6px 10px;border-bottom:1px solid #f0efe9;font-size:11px;color:#888">'+esc(emp?emp.nome:'')+'</td></tr>';
+        });
+        html += '</tbody></table></div>';
+        document.getElementById('btnConfirmarImport').style.display='inline-flex';
+      } else {
+        document.getElementById('btnConfirmarImport').style.display='none';
+      }
+      if(erros.length>0){
+        html += '<div style="background:#fcebeb;border:1px solid #f7c1c1;border-radius:8px;padding:10px 14px;font-size:12px;color:#a32d2d"><strong><i class="ti ti-alert-circle"></i> '+erros.length+' linha(s) com erro:</strong><ul style="margin-top:6px;padding-left:16px">'+erros.map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ul></div>';
+      }
+      document.getElementById('importPreview').innerHTML = html;
+      document.getElementById('importStatus').innerHTML = '';
+
+    }catch(ex){
+      showImportStatus('error','Erro ao ler o arquivo: '+ex.message);
+    }
+  };
+  reader.onerror = function(){ showImportStatus('error','Erro ao ler o arquivo.'); };
+  reader.readAsArrayBuffer(file);
+}
+
+
+
+function importarPlanilha(input){
+  var f = input instanceof File ? input : (input && input.files && input.files[0]);
+  if(f) processarArquivoImport(f);
+}
+
+function showImportStatus(type, msg){
+  var color = type==='error'?'#fcebeb':type==='ok'?'#eaf3de':'#e6f1fb';
+  var border = type==='error'?'#f7c1c1':type==='ok'?'#c0dd97':'#b5d4f4';
+  var text = type==='error'?'#a32d2d':type==='ok'?'#3b6d11':'#185fa5';
+  var icon = type==='error'?'ti-alert-circle':type==='ok'?'ti-circle-check':'ti-info-circle';
+  document.getElementById('importStatus').innerHTML = '<div style="background:'+color+';border:1px solid '+border+';border-radius:8px;padding:10px 14px;font-size:13px;color:'+text+';margin-bottom:12px"><i class="ti '+icon+'"></i> '+msg+'</div>';
+}
+
+async function confirmarImport(){
+  if(!importRows.length) return;
+  setBtn('btnConfirmarImport',true,'Importando...');
+  try{
+    syncState('syncing');
+    var inseridos = 0;
+    for(var i=0;i<importRows.length;i++){
+      var row = importRows[i];
+      var novo = await sbPost('contas',{
+        empresa_id: row.empresa_id,
+        fornecedor: row.fornecedor,
+        descricao: row.descricao,
+        valor: row.valor,
+        vencimento: row.vencimento,
+        conta_bancaria: row.conta_bancaria,
+        codigo: row.codigo,
+        pago: false,
+        criado_por: row.criado_por
+      });
+      contas.push(novo[0]);
+      inseridos++;
+    }
+    syncState('ok');
+    importRows = [];
+    document.getElementById('btnConfirmarImport').style.display='none';
+    document.getElementById('importPreview').innerHTML='';
+    showImportStatus('ok', inseridos+' conta(s) importada(s) com sucesso!');
+    renderAll();
+    toast(inseridos+' conta(s) importada(s)!','ti-table-import');
+    setTimeout(function(){ closeModal('importModal'); },1500);
+  }catch(ex){
+    syncState('error');
+    showImportStatus('error','Erro ao importar. Tente novamente.');
+  }
+  setBtn('btnConfirmarImport',false,'Importar Contas');
+}
+</script>
+
+<!-- MODAL: IMPORTAÇÃO -->
+<div class="overlay" id="importModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-title"><i class="ti ti-table-import"></i> Importar Planilha</div>
+    <div id="importStatus"></div>
+    <div id="importPreview"></div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('importModal')">Fechar</button>
+      <button class="btn-save" id="btnConfirmarImport" onclick="confirmarImport()" style="display:none">Importar Contas</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
