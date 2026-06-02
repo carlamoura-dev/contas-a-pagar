@@ -234,6 +234,11 @@ textarea.finput{resize:vertical;min-height:80px}
           <button class="fbtn f-pago" onclick="setFilter('pago')">Pago</button>
         </div>
         <select class="finput" id="filtroContaSelect" onchange="setFiltroConta(this.value)" style="width:auto;min-width:180px;padding:6px 12px;font-size:13px;border-radius:99px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer"></select>
+        <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ddd;border-radius:99px;padding:4px 12px;min-width:220px">
+          <i class="ti ti-search" style="color:#aaa;font-size:14px"></i>
+          <input type="text" id="filtroBusca" oninput="renderStats();renderTabela()" placeholder="Buscar fornecedor ou descrição..." style="border:none;background:transparent;font-size:13px;color:#1a1a18;outline:none;flex:1;min-width:160px">
+          <button onclick="document.getElementById('filtroBusca').value='';renderStats();renderTabela()" style="background:none;border:none;cursor:pointer;color:#aaa;padding:0;font-size:14px;display:flex;align-items:center" title="Limpar busca"><i class="ti ti-x"></i></button>
+        </div>
         <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ddd;border-radius:99px;padding:4px 12px">
           <i class="ti ti-calendar" style="color:#aaa;font-size:14px"></i>
           <input type="date" id="filtroDataDe" onchange="renderStats();renderTabela()" style="border:none;background:transparent;font-size:13px;color:#666;outline:none;width:130px" title="Data inicial">
@@ -314,6 +319,17 @@ textarea.finput{resize:vertical;min-height:80px}
       <div class="frow"><label class="flabel">Vencimento *</label><input class="finput" type="date" id="f-venc"></div>
       <div class="full frow"><label class="flabel">Conta Pagadora *</label><select class="finput" id="f-conta"></select></div>
       <div class="full frow"><label class="flabel">Código de Barras ou Chave Pix</label><textarea class="finput" id="f-codigo" placeholder="Cole aqui o código de barras do boleto ou a chave Pix..."></textarea></div>
+      <div class="full frow" id="repeatSection">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px;background:#f7f7f5;border-radius:8px;border:1px solid #e5e5e5">
+          <input type="checkbox" id="f-repetir" onchange="toggleRepetir()" style="width:16px;height:16px;cursor:pointer;accent-color:#1a1a18">
+          <label for="f-repetir" style="font-size:13px;font-weight:600;color:#1a1a18;cursor:pointer">Repetir mensalmente</label>
+          <div id="repetirOpts" style="display:none;align-items:center;gap:8px;flex:1">
+            <span style="font-size:13px;color:#666">por</span>
+            <input type="number" id="f-repeticoes" class="finput" min="1" max="60" value="3" style="width:70px;text-align:center;padding:6px 8px">
+            <span style="font-size:13px;color:#666">meses</span>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="mfooter">
       <button class="btn-cancel" onclick="closeModal('contaModal')">Cancelar</button>
@@ -665,7 +681,7 @@ function renderEmpresas(){
   }).join('');
   document.getElementById('empresaBar').innerHTML=h;
 }
-function setEmp(id){ empId=id; filtroConta='todas'; selectedIds=[]; renderStats(); renderTabela(); renderEmpresas(); renderFiltroContaSelect(); }
+function setEmp(id){ empId=id; filtroConta='todas'; selectedIds=[]; var b=document.getElementById('filtroBusca'); if(b)b.value=''; renderStats(); renderTabela(); renderEmpresas(); renderFiltroContaSelect(); }
 function limparFiltroData(){
   var de=document.getElementById('filtroDataDe');
   var ate=document.getElementById('filtroDataAte');
@@ -697,6 +713,11 @@ function getListaFiltrada(){
   var dataAte = document.getElementById('filtroDataAte') ? document.getElementById('filtroDataAte').value : '';
   if(dataDe)  lista=lista.filter(function(c){return c.vencimento>=dataDe;});
   if(dataAte) lista=lista.filter(function(c){return c.vencimento<=dataAte;});
+  // Apply search filter
+  var busca = document.getElementById('filtroBusca') ? document.getElementById('filtroBusca').value.trim().toLowerCase() : '';
+  if(busca) lista=lista.filter(function(c){
+    return (c.fornecedor||'').toLowerCase().indexOf(busca)>=0 || (c.descricao||'').toLowerCase().indexOf(busca)>=0;
+  });
   return lista;
 }
 
@@ -753,14 +774,15 @@ function renderTabela(){
 function openNovaConta(){
   editId=null;
   document.getElementById('contaModalTitle').textContent='Nova Conta';
-  ['f-forn','f-desc','f-valor','f-venc','f-codigo'].forEach(function(id){document.getElementById(id).value='';});
+  ['f-forn','f-desc','f-valor','f-venc','f-codigo'].forEach(function(id){document.getElementById(id).value='';}); document.getElementById('f-repetir').checked=false; document.getElementById('repetirOpts').style.display='none';
+  document.getElementById('repeatSection').style.display='block';
   populaContas(null);
   openModal('contaModal');
 }
 function editarConta(id){
   editId=id;
   var c=contas.find(function(x){return x.id===id;});if(!c)return;
-  document.getElementById('contaModalTitle').textContent='Editar Conta';
+  document.getElementById('contaModalTitle').textContent='Editar Conta'; document.getElementById('repeatSection').style.display='none';
   document.getElementById('f-forn').value=c.fornecedor;
   document.getElementById('f-desc').value=c.descricao||'';
   document.getElementById('f-valor').value=c.valor;
@@ -781,6 +803,8 @@ async function salvarConta(){
   var venc=document.getElementById('f-venc').value;
   var conta=document.getElementById('f-conta').value;
   if(!forn||!val||!venc||!conta){toast('Preencha os campos obrigatórios (*)','ti-alert-circle');return;}
+  var repetir = document.getElementById('f-repetir') && document.getElementById('f-repetir').checked;
+  var repeticoes = repetir ? parseInt(document.getElementById('f-repeticoes').value)||1 : 1;
   setBtn('btnSalvarConta',true,'Salvando...');
   try{
     syncState('syncing');
@@ -789,9 +813,10 @@ async function salvarConta(){
       contas=contas.map(function(c){return c.id===editId?updated[0]:c;});
       toast('Conta atualizada');
     }else{
-      var novo=await sbPost('contas',{empresa_id:empId,fornecedor:forn,descricao:document.getElementById('f-desc').value.trim(),valor:val,vencimento:venc,conta_bancaria:conta,codigo:document.getElementById('f-codigo').value.trim(),pago:false,criado_por:me.nome});
-      contas.push(novo[0]);
-      toast('Conta adicionada','ti-circle-plus');
+      var dados = {empresa_id:empId,fornecedor:forn,descricao:document.getElementById('f-desc').value.trim(),valor:val,vencimento:venc,conta_bancaria:conta,codigo:document.getElementById('f-codigo').value.trim(),pago:false,criado_por:me.nome};
+      await salvarContaComRepeticao(dados, repeticoes);
+      if(repeticoes>1) toast(repeticoes+' lançamentos criados!','ti-circle-plus');
+      else toast('Conta adicionada','ti-circle-plus');
     }
     syncState('ok');
     closeModal('contaModal');renderAll();
@@ -1317,6 +1342,79 @@ async function confirmarImport(){
   }
   setBtn('btnConfirmarImport',false,'Importar Contas');
 }
+
+/* ── CLONAR / REPETIR ───────────────────── */
+var clonarId = null;
+
+function toggleRepetir(){
+  var checked = document.getElementById('f-repetir').checked;
+  var opts = document.getElementById('repetirOpts');
+  opts.style.display = checked ? 'flex' : 'none';
+}
+
+function clonarConta(id){
+  clonarId = id;
+  var c = contas.find(function(x){return x.id===id;});
+  if(!c) return;
+  document.getElementById('clonarInfo').innerHTML =
+    '<strong>'+esc(c.fornecedor)+'</strong><br>'+
+    '<span style="color:#888">'+fmtV(c.valor)+' · Venc original: '+fmtD(c.vencimento)+'</span>';
+  // Suggest next month
+  var d = new Date(c.vencimento+'T00:00:00');
+  d.setMonth(d.getMonth()+1);
+  document.getElementById('cl-venc').value = d.toISOString().slice(0,10);
+  document.getElementById('cl-valor').value = '';
+  document.getElementById('cl-codigo').value = '';
+  openModal('clonarModal');
+}
+
+async function confirmarClone(){
+  var c = contas.find(function(x){return x.id===clonarId;});
+  if(!c) return;
+  var venc = document.getElementById('cl-venc').value;
+  if(!venc){toast('Informe a data de vencimento','ti-alert-circle');return;}
+  var valor = document.getElementById('cl-valor').value;
+  var codigo = document.getElementById('cl-codigo').value.trim();
+  setBtn('btnClonar',true,'Clonando...');
+  try{
+    syncState('syncing');
+    var novo = await sbPost('contas',{
+      empresa_id: c.empresa_id,
+      fornecedor: c.fornecedor,
+      descricao: c.descricao,
+      valor: valor ? parseFloat(valor) : c.valor,
+      vencimento: venc,
+      conta_bancaria: c.conta_bancaria,
+      codigo: codigo || c.codigo,
+      pago: false,
+      criado_por: me.nome
+    });
+    contas.push(novo[0]);
+    syncState('ok');
+    closeModal('clonarModal');
+    renderAll();
+    toast('Lançamento clonado!','ti-copy');
+  }catch(e){syncState('error');toast('Erro ao clonar','ti-alert-circle');}
+  setBtn('btnClonar',false,'Clonar');
+}
+
+async function salvarContaComRepeticao(dados, repeticoes){
+  // Save first occurrence
+  var novo = await sbPost('contas', dados);
+  contas.push(novo[0]);
+  if(repeticoes<=1) return;
+  // Save subsequent months
+  for(var i=1;i<repeticoes;i++){
+    var d = new Date(dados.vencimento+'T00:00:00');
+    d.setMonth(d.getMonth()+i);
+    var dadosCopia = Object.assign({}, dados, {
+      vencimento: d.toISOString().slice(0,10),
+      codigo: '' // clear barcode for future months
+    });
+    var rep = await sbPost('contas', dadosCopia);
+    contas.push(rep[0]);
+  }
+}
 </script>
 
 <!-- MODAL: IMPORTAÇÃO -->
@@ -1328,6 +1426,30 @@ async function confirmarImport(){
     <div class="mfooter">
       <button class="btn-cancel" onclick="closeModal('importModal')">Fechar</button>
       <button class="btn-save" id="btnConfirmarImport" onclick="confirmarImport()" style="display:none">Importar Contas</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CLONAR -->
+<div class="overlay" id="clonarModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title"><i class="ti ti-copy"></i> Clonar Lançamento</div>
+    <div id="clonarInfo" style="background:#f7f7f5;border:1px solid #e5e5e5;border-radius:8px;padding:12px 14px;margin-bottom:1rem;font-size:13px;color:#666"></div>
+    <div class="frow">
+      <label class="flabel">Nova data de vencimento *</label>
+      <input class="finput" type="date" id="cl-venc">
+    </div>
+    <div class="frow">
+      <label class="flabel">Novo valor (deixe em branco para manter)</label>
+      <input class="finput" type="number" id="cl-valor" placeholder="Mesmo valor" step="0.01" min="0">
+    </div>
+    <div class="frow">
+      <label class="flabel">Novo código de barras / Pix (opcional)</label>
+      <textarea class="finput" id="cl-codigo" placeholder="Deixe em branco para manter o mesmo"></textarea>
+    </div>
+    <div class="mfooter">
+      <button class="btn-cancel" onclick="closeModal('clonarModal')">Cancelar</button>
+      <button class="btn-save" id="btnClonar" onclick="confirmarClone()">Clonar</button>
     </div>
   </div>
 </div>
