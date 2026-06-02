@@ -765,6 +765,7 @@ function renderTabela(){
       +'<td class="cell-by">'+esc(c.criado_por)+'</td>'
       +'<td><div class="row-acts">'+apagar
       +'<button class="bact" onclick="editarConta(\''+c.id+'\')"><i class="ti ti-edit"></i></button>'
+      +'<button class="bact" onclick="clonarConta(\''+c.id+'\')" title="Clonar"><i class="ti ti-copy"></i></button>'
       +'<button class="bact bact-del" onclick="excluir(\''+c.id+'\')"><i class="ti ti-trash"></i></button>'
       +'</div></td></tr>';
   }).join('');
